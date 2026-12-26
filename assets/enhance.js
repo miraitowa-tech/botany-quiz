@@ -106,10 +106,10 @@ setTimeout(function () { window.__petGreetLock = null; }, 14000);
   function englishLabel(k) {
     var parts = k.split(':'), type = parts[0], idx = +parts[1];
     if (type === 't' && typeof TRANSLATIONS !== 'undefined' && TRANSLATIONS[idx]) {
-      return '翻译 · ' + TRANSLATIONS[idx].group + ' · 第' + (idx + 1) + '题：' + TRANSLATIONS[idx].zh;
+      return TRANSLATIONS[idx].group.replace('·', ' · ') + ' · 第' + (idx + 1) + '题：' + TRANSLATIONS[idx].zh;
     }
     if (type === 'c' && typeof CLOZE !== 'undefined' && CLOZE[idx]) {
-      return '完形 · ' + CLOZE[idx].title;
+      return CLOZE[idx].title.replace('·', ' · ');
     }
     return k;
   }
@@ -129,7 +129,7 @@ setTimeout(function () { window.__petGreetLock = null; }, 14000);
         sec.questions.forEach(function (q, i) {
           if (rec.answers[i] !== undefined && rec.answers[i] !== q.answer) {
             schedule('l:' + sec.unit + '-' + sec.part + '-' + i,
-              '听力 · Unit ' + sec.unit + ' ' + sec.part + ' 第' + (i + 1) + '题：' + q.q);
+              sec.part.replace(/^重点选择(\d+)$/, '重点冲刺 · 选择（$1）').replace(/^全册选择(\d+)$/, '全册覆盖 · 选择（$1）') + ' 第' + (i + 1) + '题：' + q.q);
           }
         });
       });
@@ -150,12 +150,12 @@ setTimeout(function () { window.__petGreetLock = null; }, 14000);
           if (done['t:' + i]) groups[q.group].done++;
         });
         Object.keys(groups).forEach(function (g) {
-          rows.push({ name: '翻译 · ' + g, done: groups[g].done, total: groups[g].total });
+          rows.push({ name: g.replace('·', ' · '), done: groups[g].done, total: groups[g].total });
         });
       }
       if (typeof CLOZE !== 'undefined') {
         CLOZE.forEach(function (q, i) {
-          rows.push({ name: '完形 · Unit ' + q.unit, done: done['c:' + i] ? 1 : 0, total: 1 });
+          rows.push({ name: q.title.replace('·', ' · '), done: done['c:' + i] ? 1 : 0, total: 1 });
         });
       }
     } catch (e) {}
@@ -165,7 +165,7 @@ setTimeout(function () { window.__petGreetLock = null; }, 14000);
         DATA.forEach(function (sec) {
           var rec = ls['unit' + sec.unit + '_' + sec.part.toLowerCase()];
           rows.push({
-            name: '听力 · Unit ' + sec.unit + ' ' + sec.part,
+            name: sec.part.replace(/^重点选择(\d+)$/, '重点冲刺 · 选择（$1）').replace(/^全册选择(\d+)$/, '全册覆盖 · 选择（$1）'),
             done: (rec && !rec.cleared) ? rec.score : 0, total: sec.questions.length
           });
         });
@@ -967,7 +967,7 @@ setTimeout(function () { window.__petGreetLock = null; }, 14000);
     gate.innerHTML =
       '<div class="account-card" role="dialog" aria-modal="true" aria-label="账号登录">' +
       '<h2>登录后，记录跟着账号走</h2>' +
-      '<p>PC、iOS、安卓共用同一账号。答题、错题、听力成绩和复习排期都会同步到云端，' +
+      '<p>PC、iOS、安卓共用同一账号。答题、错题、选择成绩和复习排期都会同步到云端，' +
       '换设备或本机记录被清除后，重新登录即可恢复。</p>' +
       '<div class="account-modes">' +
       '<button type="button" data-mode="login" class="enhance-btn primary">登录</button>' +
@@ -1251,22 +1251,22 @@ setTimeout(function () { window.__petGreetLock = null; }, 14000);
   function num(v, target) { return [v >= target, Math.min(v, target) + '/' + target]; }
   var ACH = [
     ['first','sprout','初露锋芒','完成第 1 道题',1,function(d){return num(d.doneTotal,1)}],
-    ['trans6','book','翻译新手','Translation 答对 6 题',1,function(d){return num(d.transDone,6)}],
-    ['trans12','book','翻译进阶','Translation 答对 12 题',2,function(d){return num(d.transDone,12)}],
-    ['transAll','trophy','翻译达人','Translation 18 题全部答对一遍',3,function(d){return num(d.transDone,18)}],
-    ['cloze1','puzzle','完形入门','完成 1 个 Banded Cloze Unit',1,function(d){return num(d.clozeDone,1)}],
-    ['cloze3','target','完形高手','完成 3 个完形 Unit',2,function(d){return num(d.clozeDone,3)}],
-    ['clozeAll','crown','完形全通','6 个完形 Unit 全部完成',3,function(d){return num(d.clozeDone,6)}],
-    ['listen1','headphones','听力初体验','完成 1 个听力部分',1,function(d){return num(d.listenDone,1)}],
-    ['listen6','music','听力渐入佳境','完成 6 个听力部分',2,function(d){return num(d.listenDone,6)}],
-    ['listenAll','medal','听力全勤','12 个听力部分全部完成',3,function(d){return num(d.listenDone,12)}],
+    ['trans6','book','背题新手','主观背题答对 20 题',1,function(d){return num(d.transDone,20)}],
+    ['trans12','book','背题进阶','主观背题答对 60 题',2,function(d){return num(d.transDone,60)}],
+    ['transAll','trophy','背题达人','名词/识图/简答/论述 144 题全部答对一遍',3,function(d){return num(d.transDone,144)}],
+    ['cloze1','puzzle','填空入门','完成 1 组填空题',1,function(d){return num(d.clozeDone,1)}],
+    ['cloze3','target','填空高手','完成重点冲刺 4 组填空题',2,function(d){return num(d.clozeDone,4)}],
+    ['clozeAll','crown','填空全通','13 组填空题全部完成',3,function(d){return num(d.clozeDone,13)}],
+    ['listen1','headphones','选择初体验','完成 1 部分选择题',1,function(d){return num(d.listenDone,1)}],
+    ['listen6','music','选择渐入佳境','完成 5 部分选择题',2,function(d){return num(d.listenDone,5)}],
+    ['listenAll','medal','选择全勤','9 部分选择题全部完成',3,function(d){return num(d.listenDone,9)}],
     ['perfect1','starbadge','满分时刻','任意一次提交拿到满分',2,function(d){return num(S.perfects,1)}],
     ['perfect3','gem','满分三连','累计 3 次满分',3,function(d){return num(S.perfects,3)}],
     ['streak5','flame','连对 5 题','连续答对 5 题',1,function(d){return num(d.bestStreak,5)}],
     ['streak10','flame','连对 10 题','连续答对 10 题',2,function(d){return num(d.bestStreak,10)}],
     ['streak20','bolt','连对 20 题','连续答对 20 题',3,function(d){return num(d.bestStreak,20)}],
     ['submit100','rocket','百题斩','累计答题 100 题',2,function(d){return num(S.submits,100)}],
-    ['allSubjects','gradcap','全科制霸','翻译+完形+听力全部完成一遍',4,function(d){return [d.transDone>=18&&d.clozeDone>=6&&d.listenDone>=12,'']}],
+    ['allSubjects','gradcap','植物学制霸','六种题型全部完成一遍',4,function(d){return [d.transDone>=144&&d.clozeDone>=13&&d.listenDone>=9,'']}],
     ['fav5','bookmark','收藏家','收藏 5 道题',1,function(d){return num(d.favorites,5)}],
     ['fav15','bookmark','收藏大师','收藏 15 道题',2,function(d){return num(d.favorites,15)}],
     ['wrongFix10','heartband','错题清道夫','10 道错题重新答对',2,function(d){return num(S.wrongFixed,10)}],
@@ -1292,9 +1292,9 @@ setTimeout(function () { window.__petGreetLock = null; }, 14000);
     ['memory10','gem','记忆大师','10 道题都答对过 3 次以上',3,function(d){return num(S.keys3,10)}],
     ['counterKill','swordshield','错题反杀','曾经答错的题后来连续答对 2 次',2,function(d){return num(S.counterKill,1)}],
     ['repeatPerfect','starbadge','百发百中','二刷时拿到满分',3,function(d){return [S.repeatPerfect===1,'']}],
-    ['listen30','ear','听力包浆','累计完成听力 30 遍',3,function(d){return num(S.listenSubmits,30)}],
-    ['trans50','book','下笔如有神','Translation 累计答对 50 次',3,function(d){return num(S.transCorrect,50)}],
-    ['cloze15','puzzle','完形肌肉记忆','Banded Cloze 累计完成 15 次',3,function(d){return num(S.clozeSubmits,15)}],
+    ['listen30','ear','选择包浆','累计完成选择题 30 遍',3,function(d){return num(S.listenSubmits,30)}],
+    ['trans50','book','下笔如有神','主观背题累计答对 50 次',3,function(d){return num(S.transCorrect,50)}],
+    ['cloze15','puzzle','填空肌肉记忆','填空题累计完成 15 次',3,function(d){return num(S.clozeSubmits,15)}],
     ['submit300','rocket','题海遨游','累计答题 300 题',3,function(d){return num(S.submits,300)}],
     ['submit600','rocket','题海无涯','累计答题 600 题',4,function(d){return num(S.submits,600)}],
     ['returned','sun','新的一天','隔天回来继续学习',1,function(d){return [S.returned===1,'']}],
@@ -1320,7 +1320,7 @@ setTimeout(function () { window.__petGreetLock = null; }, 14000);
     Object.keys(done).forEach(function (k) { if (k[0] === 't') t++; else if (k[0] === 'c') c++; });
     return {
       transDone: t, clozeDone: c, doneTotal: t + c,
-      listenDone: Math.min(12, Object.keys(ls).filter(function (k) { return ls[k] && !ls[k].cleared; }).length),
+      listenDone: Math.min(9, Object.keys(ls).filter(function (k) { return ls[k] && !ls[k].cleared; }).length),
       favorites: (st.favorites || []).length, wrong: (st.wrong || []).length,
       xp: Number(gs.xp) || 0, bestStreak: Number(gs.bestStreak) || 0,
       unlockedCount: Object.keys(ach.unlocked).length, state: st
@@ -2183,7 +2183,7 @@ setTimeout(function () { window.__petGreetLock = null; }, 14000);
       return [
         ['checkin', '⭐', '每日打卡', '来看看小熊，就有火星拿', 5, true],
         ['correct10', '✍️', '今日答对 10 题', '已答对 ' + correctToday + ' / 10 题', 10, correctToday >= 10],
-        ['submit3', '📚', '今日提交 3 组题', '翻译/完形/听力都算，已提交 ' + submitsToday + ' / 3 组', 8, submitsToday >= 3],
+        ['submit3', '📚', '今日提交 3 组题', '背题/填空/选择都算，已提交 ' + submitsToday + ' / 3 组', 8, submitsToday >= 3],
         ['streak5', '🔥', '连对达到 5', '答题连对 5 次以上', 8, (function(){try{return (JSON.parse(localStorage.getItem('botanyQuizGameStateV1')||'{}').bestStreak||0)>=5}catch(e){return false}})()],
         ['chat3', '💬', '和' + pet.name + '聊 3 句', '已聊 ' + pet.day.chat + ' / 3 句', 5, pet.day.chat >= 3],
         ['game1', '🎭', '玩一次模仿秀', '在下方小游戏里过一关', 6, pet.day.game >= 1],
