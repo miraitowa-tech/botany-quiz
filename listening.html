@@ -59,6 +59,7 @@ const STORE="botanyListeningStateV1";
 const state=(()=>{try{return JSON.parse(localStorage.getItem(STORE)||"{}")}catch(e){return {}}})();
 const $=id=>document.getElementById(id);let current=null,answers={},submitted=false,qIndex=0,showAns={},memorize=false;
 const MODE=new URLSearchParams(location.search).get("mode")==="news"?"news":"further";
+(function(){var br=new URLSearchParams(location.search).get("branch");if(br==="focus"||br==="full"){document.querySelectorAll('a[href="english.html#home"]').forEach(function(a){a.href="english.html?branch="+br;});}})();
 const SECTIONS=MODE==="news"?(typeof NEWS_DATA!=="undefined"?NEWS_DATA:[]):(typeof DATA!=="undefined"?DATA:[]);
 if(MODE==="news"){document.title="全册覆盖 · 选择题";$("pageTitle").textContent="📚 全册覆盖 · 选择题";$("pageSub").textContent="全册选择47题 · 无音频"}
 function save(){localStorage.setItem(STORE,JSON.stringify(state))}
