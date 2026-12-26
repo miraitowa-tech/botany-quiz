@@ -1,0 +1,61 @@
+name: iOS icon check
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ios-icon-check.yml'
+      - 'icon.svg'
+permissions:
+  contents: write
+jobs:
+  ios-icon:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate PNG icons from logo
+        run: |
+          python3 - <<'PY'
+          import re, base64
+          s=open('icon.svg').read()
+          m=re.search(r'data:image/jpeg;base64,([A-Za-z0-9+/=]+)',s)
+          open('/tmp/logo.jpg','wb').write(base64.b64decode(m.group(1)))
+          PY
+          sips -s format png -z 180 180 /tmp/logo.jpg --out apple-touch-icon.png
+          sips -s format png -z 192 192 /tmp/logo.jpg --out icon-192.png
+          sips -s format png -z 512 512 /tmp/logo.jpg --out icon-512.png
+          sips -s format png -z 32 32 /tmp/logo.jpg --out favicon-32.png
+          file apple-touch-icon.png icon-192.png icon-512.png favicon-32.png
+          grep -o 'apple-touch-icon[^>]*' english.html index.html
+          cat manifest.webmanifest
+      - name: Commit generated icons
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add apple-touch-icon.png icon-192.png icon-512.png favicon-32.png
+          git diff --cached --quiet || git commit -m 'Add PNG icons for iOS home screen'
+          git push
+      - name: Wait for Pages icon
+        run: |
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /tmp/apple.png -w '%{http_code}' 'https://miraitowa-tech.github.io/botany-quiz/apple-touch-icon.png?v=14' || true)
+            echo "try $i $code"; file /tmp/apple.png || true
+            if [ "$code" = 200 ] && file /tmp/apple.png | grep -q 'PNG image data, 180 x 180'; then break; fi
+            sleep 10
+          done
+          curl -sI 'https://miraitowa-tech.github.io/botany-quiz/apple-touch-icon.png?v=14' | head -5
+          curl -s 'https://miraitowa-tech.github.io/botany-quiz/manifest.webmanifest'
+      - name: iOS Simulator Safari screenshot
+        run: |
+          xcrun simctl list devices available | head -40
+          UDID=$(xcrun simctl list devices available | grep -E 'iPhone' | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          echo "UDID=$UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b || true
+          xcrun simctl openurl "$UDID" 'https://miraitowa-tech.github.io/botany-quiz/english.html#home'
+          sleep 15
+          xcrun simctl io "$UDID" screenshot ios-simulator-safari.png
+          ls -lh ios-simulator-safari.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-screenshot
+          path: ios-simulator-safari.png
