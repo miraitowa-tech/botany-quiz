@@ -1,11 +1,11 @@
 /* Offline cache: precache app shell, stale-while-revalidate same-origin GETs. */
-var CACHE = 'botany-quiz-v12';
+var CACHE = 'botany-quiz-v13';
 var SHELL = [
   './', 'english.html', 'listening.html',
   'assets/enhance.css?v=152.2.12', 'assets/enhance.js?v=botany10',
   'assets/pet-games.css?v=152.2.14', 'assets/fish-icons.js?v=152', 'assets/game-sfx.js?v=152', 'assets/pet-games.js?v=152.2.31',
   'assets/think-emoji.js?v=95', 'assets/ach-icons.js', 'assets/food-icons.js', 'assets/plate-icon.js',
-  'assets/data/english-data.js?v=botany12', 'assets/data/listening-data.js?v=botany7',
+  'assets/data/english-data.js?v=botany13', 'assets/data/listening-data.js?v=botany7',
   'manifest.webmanifest', 'icon.svg'
 ];
 self.addEventListener('install', function (e) {
