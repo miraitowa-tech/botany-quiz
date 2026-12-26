@@ -145,6 +145,7 @@ setTimeout(function () { window.__petGreetLock = null; }, 14000);
       if (typeof TRANSLATIONS !== 'undefined') {
         var groups = {};
         TRANSLATIONS.forEach(function (q, i) {
+          if (/·(名词解释|论述)$/.test(q.group)) return;
           groups[q.group] = groups[q.group] || { total: 0, done: 0 };
           groups[q.group].total++;
           if (done['t:' + i]) groups[q.group].done++;
@@ -1253,7 +1254,7 @@ setTimeout(function () { window.__petGreetLock = null; }, 14000);
     ['first','sprout','初露锋芒','完成第 1 道题',1,function(d){return num(d.doneTotal,1)}],
     ['trans6','book','背题新手','主观背题答对 20 题',1,function(d){return num(d.transDone,20)}],
     ['trans12','book','背题进阶','主观背题答对 60 题',2,function(d){return num(d.transDone,60)}],
-    ['transAll','trophy','背题达人','名词/识图/简答/论述 169 题全部答对一遍',3,function(d){return num(d.transDone,169)}],
+    ['transAll','trophy','背题达人','识图/简答 71 题全部答对一遍',3,function(d){return num(d.transDone,71)}],
     ['cloze1','puzzle','填空入门','完成 1 组填空题',1,function(d){return num(d.clozeDone,1)}],
     ['cloze3','target','填空高手','完成重点冲刺 7 组填空题',2,function(d){return num(d.clozeDone,7)}],
     ['clozeAll','crown','填空全通','19 组填空题全部完成',3,function(d){return num(d.clozeDone,19)}],
@@ -1266,7 +1267,7 @@ setTimeout(function () { window.__petGreetLock = null; }, 14000);
     ['streak10','flame','连对 10 题','连续答对 10 题',2,function(d){return num(d.bestStreak,10)}],
     ['streak20','bolt','连对 20 题','连续答对 20 题',3,function(d){return num(d.bestStreak,20)}],
     ['submit100','rocket','百题斩','累计答题 100 题',2,function(d){return num(S.submits,100)}],
-    ['allSubjects','gradcap','植物学制霸','六种题型全部完成一遍',4,function(d){return [d.transDone>=169&&d.clozeDone>=19&&d.listenDone>=11,'']}],
+    ['allSubjects','gradcap','植物学制霸','四种题型全部完成一遍',4,function(d){return [d.transDone>=71&&d.clozeDone>=19&&d.listenDone>=11,'']}],
     ['fav5','bookmark','收藏家','收藏 5 道题',1,function(d){return num(d.favorites,5)}],
     ['fav15','bookmark','收藏大师','收藏 15 道题',2,function(d){return num(d.favorites,15)}],
     ['wrongFix10','heartband','错题清道夫','10 道错题重新答对',2,function(d){return num(S.wrongFixed,10)}],
