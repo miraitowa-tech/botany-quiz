@@ -1,5 +1,5 @@
 /* Offline cache: precache app shell, stale-while-revalidate same-origin GETs. */
-var CACHE = 'botany-quiz-v17';
+var CACHE = 'botany-quiz-v18';
 var SHELL = [
   './', 'english.html', 'listening.html',
   'assets/enhance.css?v=152.2.12', 'assets/enhance.js?v=botany10',
