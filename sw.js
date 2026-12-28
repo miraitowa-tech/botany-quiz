@@ -1,5 +1,5 @@
 /* Offline cache: precache app shell, stale-while-revalidate same-origin GETs. */
-var CACHE = 'botany-quiz-v25';
+var CACHE = 'botany-quiz-v26';
 var SHELL = [
   './', 'english.html', 'listening.html',
   'assets/enhance.css?v=152.2.12', 'assets/enhance.js?v=botany10',
@@ -41,6 +41,27 @@ self.addEventListener('fetch', function (e) {
             cache.put(e.request, res.clone());
             return res;
           });
+      });
+    }));
+    return;
+  }
+  /* virtual botany jpg: decode .jpg.b64 here so img loads a normal
+     .jpg URL natively (iOS Safari fails on large data URIs / blob+lazy) */
+  if (/\/assets\/botany-img\/[^/]+\.jpg$/.test(url.pathname)) {
+    e.respondWith(caches.open(CACHE).then(function (cache) {
+      return cache.match(e.request).then(function (hit) {
+        if (hit) return hit;
+        return fetch(url.pathname + '.b64?v=botany18').then(function (r) {
+          if (!r.ok) throw new Error('b64 ' + r.status);
+          return r.text();
+        }).then(function (b64) {
+          var bin = atob(b64.replace(/\s+/g, ''));
+          var bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          var res = new Response(bytes, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400' } });
+          cache.put(e.request, res.clone()).catch(function () {});
+          return res;
+        });
       });
     }));
     return;
